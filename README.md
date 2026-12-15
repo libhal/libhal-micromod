@@ -12,12 +12,13 @@ compatible with libhal.
 
 This repository holds one directory per major version:
 
-| Directory | Package version | Requires |
-| --------- | --------------- | -------- |
-| `v1/`     | `1.x.y`         | libhal 4 |
+| Directory | Package version | Requires | Boards |
+| --------- | --------------- | -------- | ------ |
+| `v1/`     | `1.x.y`         | libhal 4 | `mod-lpc40-v5`, `mod-stm32f1-v4`, `mod-stm32f1-v5` |
+| `v2/`     | `2.0.0-alpha.N` | libhal 5 | `mod-stm32f1-v4`, `mod-stm32f1-v5`, `mod-stm32f1-p7` |
 
-Each directory is built and released on its own. The commands below are for
-`v1/`.
+Each directory is built and released on its own. `v2/` has its own
+[README](v2/README.md); the rest of this page is about `v1/`.
 
 ## 📚 Software APIs & Usage
 
