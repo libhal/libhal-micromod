@@ -50,7 +50,8 @@ Until then, use `v1/` for it.
 On the STM32F1 boards:
 
 - G8 and the status LED are the same pin.
-- G1 and G7 can't both be interrupts, since they share an interrupt line.
+- G1 and G7 can't both be interrupts, since they share an interrupt line. The
+  same goes for G5 and G8.
 - The CAN filters share 13 banks. A bank holds 4 ID filters, 2 mask filters,
   2 extended ID filters or 1 extended mask filter.
 

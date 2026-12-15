@@ -21,13 +21,15 @@ import hal.micromod;
 void application()
 {
   using namespace std::chrono_literals;
+  using namespace mp_units::si::unit_symbols;
 
   static std::array<hal::byte, 32> receive_buffer{};
   auto console = hal::micromod::console(receive_buffer);
 
   static hal::no_op_lock single_context;
   static hal::spi_bus_manager bus(*hal::micromod::spi(), single_context);
-  static auto device = bus.acquire_channel(*hal::micromod::spi_chip_select());
+  static auto device = bus.acquire_channel(*hal::micromod::spi_chip_select(),
+                                           { .clock_rate = 1 * MHz });
 
   hal::write(*console, "Connect SDO to SDI to read back what is sent.\n");
 
