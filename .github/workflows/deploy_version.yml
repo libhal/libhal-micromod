@@ -64,16 +64,16 @@ jobs:
           fi
 
       - name: 📦 Build package using ${{ inputs.profile }} @ Debug
-        run: conan create . -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=Debug --version=${{ env.VERSION }}
+        run: conan create v1 -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=Debug --version=${{ env.VERSION }}
 
       - name: 📦 Build package using ${{ inputs.profile }} @ RelWithDebInfo
-        run: conan create . -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=RelWithDebInfo --version=${{ env.VERSION }}
+        run: conan create v1 -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=RelWithDebInfo --version=${{ env.VERSION }}
 
       - name: 📦 Build package using ${{ inputs.profile }} @ Release
-        run: conan create . -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=Release --version=${{ env.VERSION }}
+        run: conan create v1 -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=Release --version=${{ env.VERSION }}
 
       - name: 📦 Build package using ${{ inputs.profile }} @ MinSizeRel
-        run: conan create . -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=MinSizeRel --version=${{ env.VERSION }}
+        run: conan create v1 -pr ${{ inputs.profile }} -pr ${{ inputs.compiler_profile }} -s build_type=MinSizeRel --version=${{ env.VERSION }}
 
       - name: 📡 Sign into JFrog Artifactory
         if: ${{ inputs.version != '' }}
