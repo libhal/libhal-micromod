@@ -281,213 +281,124 @@ hal::static_ref<hal::edge_triggered_interrupt> interrupt_g8()
 }
 
 namespace {
-/// Every CAN driver shares CAN1. Its constructor throws if the buffer is empty,
-/// which is how the functions below report that can_transceiver() wasn't called
-/// first.
-hal::static_ref<hal::stm32f1::can> can(
-  std::span<hal::can_message> p_receive_buffer)
+/// Every CAN driver shares CAN1
+hal::static_ref<hal::stm32f1::can> can()
 {
   static hal::no_op_lock single_context;
   static hal::stm32f1::can can1(single_context,
-                                p_receive_buffer,
                                 { .pins = hal::stm32f1::can_pins::pb9_pb8 });
   return can1;
 }
 
 /// A bank of CAN filters. Each `Number` is a different bank, claimed when the
 /// first of its filters is used.
-template<class Bank, hal::u8 Number>
+template<class Bank, hal::usize Number>
 Bank& can_filter_bank()
 {
-  static Bank bank(can({}));
+  static Bank bank(can());
   return bank;
 }
 
-/// Filter `Index` of filter bank `Number`
-template<class Bank, hal::u8 Number, hal::u8 Index>
+/// Filter `Index` of the kind that `Bank` holds `PerBank` of
+template<class Bank, hal::usize PerBank, hal::usize Index>
 auto can_filter()
 {
   // The bank is static, so its filters are too
   return hal::static_ref<typename Bank::filter>::unsafe_assume_static(
-    can_filter_bank<Bank, Number>()[Index]);
+    can_filter_bank<Bank, Index / PerBank>()[Index % PerBank]);
 }
 }  // namespace
+
+hal::static_ref<hal::can_bus_manager> can_bus_manager()
+{
+  static hal::stm32f1::can::bus_manager bus_manager(can());
+  return bus_manager;
+}
 
 hal::static_ref<hal::can_transceiver> can_transceiver(
   std::span<hal::can_message> p_receive_buffer)
 {
-  return can(p_receive_buffer);
-}
-
-hal::static_ref<hal::can_bus_manager> can_bus_manager()
-{
-  static hal::stm32f1::can::bus_manager bus_manager(can({}));
-  return bus_manager;
+  static hal::stm32f1::can::transceiver transceiver(can(), p_receive_buffer);
+  return transceiver;
 }
 
 hal::static_ref<hal::can_interrupt> can_interrupt()
 {
-  static hal::stm32f1::can::interrupt interrupt(can({}));
+  static hal::stm32f1::can::interrupt interrupt(can());
   return interrupt;
 }
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter0()
+template<hal::usize Index>
+hal::static_ref<hal::can_id_filter> can_identifier_filter()
 {
-  return can_filter<hal::stm32f1::can::identifier_filters, 0, 0>();
+  return can_filter<hal::stm32f1::can::identifier_filters, 4, Index>();
 }
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter1()
+template<hal::usize Index>
+hal::static_ref<hal::can_mask_filter> can_mask_filter()
 {
-  return can_filter<hal::stm32f1::can::identifier_filters, 0, 1>();
+  return can_filter<hal::stm32f1::can::mask_filters, 2, Index>();
 }
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter2()
+template<hal::usize Index>
+hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter()
 {
-  return can_filter<hal::stm32f1::can::identifier_filters, 0, 2>();
+  return can_filter<hal::stm32f1::can::extended_identifier_filters, 2, Index>();
 }
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter3()
+template<hal::usize Index>
+hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter()
 {
-  return can_filter<hal::stm32f1::can::identifier_filters, 0, 3>();
+  return can_filter<hal::stm32f1::can::extended_mask_filter, 1, Index>();
 }
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter4()
-{
-  return can_filter<hal::stm32f1::can::identifier_filters, 1, 0>();
-}
+// The filters these boards have. Together they fill CAN1's 13 free filter
+// banks, so using all of them can't run out. To add one, remove enough others
+// to free a bank.
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter5()
-{
-  return can_filter<hal::stm32f1::can::identifier_filters, 1, 1>();
-}
+// 2 banks of 4
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<0>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<1>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<2>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<3>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<4>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<5>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<6>();
+template hal::static_ref<hal::can_id_filter> can_identifier_filter<7>();
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter6()
-{
-  return can_filter<hal::stm32f1::can::identifier_filters, 1, 2>();
-}
+// 4 banks of 2
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<0>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<1>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<2>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<3>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<4>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<5>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<6>();
+template hal::static_ref<hal::can_mask_filter> can_mask_filter<7>();
 
-hal::static_ref<hal::can_id_filter> can_identifier_filter7()
-{
-  return can_filter<hal::stm32f1::can::identifier_filters, 1, 3>();
-}
+// 4 banks of 2
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<0>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<1>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<2>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<3>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<4>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<5>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<6>();
+template hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter<7>();
 
-hal::static_ref<hal::can_mask_filter> can_mask_filter0()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 0, 0>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter1()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 0, 1>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter2()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 1, 0>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter3()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 1, 1>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter4()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 2, 0>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter5()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 2, 1>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter6()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 3, 0>();
-}
-
-hal::static_ref<hal::can_mask_filter> can_mask_filter7()
-{
-  return can_filter<hal::stm32f1::can::mask_filters, 3, 1>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter0()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 0, 0>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter1()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 0, 1>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter2()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 1, 0>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter3()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 1, 1>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter4()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 2, 0>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter5()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 2, 1>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter6()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 3, 0>();
-}
-
-hal::static_ref<hal::can_id_ext_filter> can_extended_identifier_filter7()
-{
-  return can_filter<hal::stm32f1::can::extended_identifier_filters, 3, 1>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter0()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 0, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter1()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 1, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter2()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 2, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter3()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 3, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter4()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 4, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter5()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 5, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter6()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 6, 0>();
-}
-
-hal::static_ref<hal::can_mask_ext_filter> can_extended_mask_filter7()
-{
-  return can_filter<hal::stm32f1::can::extended_mask_filter, 7, 0>();
-}
+// 3 banks of 1
+template hal::static_ref<hal::can_mask_ext_filter>
+can_extended_mask_filter<0>();
+template hal::static_ref<hal::can_mask_ext_filter>
+can_extended_mask_filter<1>();
+template hal::static_ref<hal::can_mask_ext_filter>
+can_extended_mask_filter<2>();
 }  // namespace hal::micromod

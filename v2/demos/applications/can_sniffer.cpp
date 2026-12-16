@@ -25,9 +25,16 @@ void application()
   static std::array<hal::byte, 32> console_buffer{};
   auto console = hal::micromod::console(console_buffer);
 
+  hal::micromod::can_bus_manager()->baud_rate(1'000'000);
+
   static std::array<hal::can_message, 32> can_buffer{};
   auto can = hal::micromod::can_transceiver(can_buffer);
-  hal::micromod::can_bus_manager()->baud_rate(1'000'000);
+
+  // A mask of 0 compares no bits, so these two filters accept every ID
+  hal::micromod::can_mask_filter<0>()->allow(
+    hal::can_mask{ .id = 0, .mask = 0 });
+  hal::micromod::can_extended_mask_filter<0>()->allow(
+    hal::can_mask_ext{ .id = 0, .mask = 0 });
 
   hal::write(*console, "Waiting for CAN messages at 1 Mbit/s...\n");
 

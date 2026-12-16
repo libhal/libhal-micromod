@@ -300,21 +300,31 @@ interrupt_g8();
 // =============================================================================
 
 /**
- * @brief The connector's CAN bus, to send and receive messages
+ * @brief Sets up the connector's CAN bus: baud rate, filter mode and bus-off
  *
- * Call it before the other `can_*()` functions, which need its receive
- * buffer. It starts at 100 kbit/s and receives every message.
+ * The bus starts at 100 kbit/s and receives nothing until a filter allows it:
  *
  * ```cpp
+ * hal::micromod::can_bus_manager()->baud_rate(1'000'000);
+ * hal::micromod::can_identifier_filter<0>()->allow(0x111);
+ *
  * static std::array<hal::can_message, 32> receive_buffer{};
  * auto can = hal::micromod::can_transceiver(receive_buffer);
- * hal::micromod::can_bus_manager()->baud_rate(1'000'000);
  * can->send({ .id = 0x111, .length = 1, .payload = { 0xAA } });
  * ```
  *
+ * @return hal::static_ref<hal::can_bus_manager> - the bus manager
+ */
+export [[nodiscard]] hal::static_ref<hal::can_bus_manager> can_bus_manager();
+
+/**
+ * @brief Sends and receives messages on the connector's CAN bus
+ *
+ * Messages that arrive before the first call aren't stored.
+ *
  * @param p_receive_buffer - where received messages go. Only the first call's
  * buffer is used, so later calls can pass `{}`.
- * @return hal::static_ref<hal::can_transceiver> - the bus
+ * @return hal::static_ref<hal::can_transceiver> - the transceiver
  * @throws hal::argument_out_of_domain - if the first call's buffer is empty
  * @pre The first call's buffer has static storage duration.
  */
@@ -322,119 +332,55 @@ export [[nodiscard]] hal::static_ref<hal::can_transceiver> can_transceiver(
   std::span<hal::can_message> p_receive_buffer);
 
 /**
- * @brief Sets the CAN bus's baud rate and which messages it accepts
- *
- * @return hal::static_ref<hal::can_bus_manager> - the bus manager
- * @throws hal::argument_out_of_domain - if `can_transceiver()` hasn't been
- * called yet
- */
-export [[nodiscard]] hal::static_ref<hal::can_bus_manager> can_bus_manager();
-
-/**
  * @brief Calls a function for each CAN message received
  *
  * @return hal::static_ref<hal::can_interrupt> - the interrupt
- * @throws hal::argument_out_of_domain - if `can_transceiver()` hasn't been
- * called yet
  */
 export [[nodiscard]] hal::static_ref<hal::can_interrupt> can_interrupt();
 
-// Message filters. They only take effect once the bus manager's filter_mode()
-// is hal::can_message_acceptance::filtered. Each throws
-// hal::argument_out_of_domain if can_transceiver() hasn't been called yet, and
-// hal::device_or_resource_busy if the hardware has no room for another filter.
-// An STM32F1 has room for 13 banks, and a bank holds 4 ID filters, 2 mask
-// filters, 2 extended ID filters or 1 extended mask filter.
+// Message filters. A message is received if any filter allows it. Filters are
+// numbered from 0, and a board defines only the ones its hardware has room for
+// all at once, so using one it doesn't have fails at link time.
 
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter0();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter1();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter2();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter3();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter4();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter5();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter6();
-/// Accepts one standard (11-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_filter>
-can_identifier_filter7();
+/**
+ * @brief Accepts one standard (11-bit) ID
+ *
+ * @tparam Index - which filter, from 0
+ * @return hal::static_ref<hal::can_id_filter> - the filter, which accepts
+ * nothing until `allow()` is called
+ */
+export template<hal::usize Index>
+[[nodiscard]] hal::static_ref<hal::can_id_filter> can_identifier_filter();
 
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter0();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter1();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter2();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter3();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter4();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter5();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter6();
-/// Accepts the standard IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter7();
+/**
+ * @brief Accepts the standard (11-bit) IDs that match a mask
+ *
+ * @tparam Index - which filter, from 0
+ * @return hal::static_ref<hal::can_mask_filter> - the filter, which accepts
+ * nothing until `allow()` is called
+ */
+export template<hal::usize Index>
+[[nodiscard]] hal::static_ref<hal::can_mask_filter> can_mask_filter();
 
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter0();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter1();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter2();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter3();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter4();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter5();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter6();
-/// Accepts one extended (29-bit) ID
-export [[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
-can_extended_identifier_filter7();
+/**
+ * @brief Accepts one extended (29-bit) ID
+ *
+ * @tparam Index - which filter, from 0
+ * @return hal::static_ref<hal::can_id_ext_filter> - the filter, which accepts
+ * nothing until `allow()` is called
+ */
+export template<hal::usize Index>
+[[nodiscard]] hal::static_ref<hal::can_id_ext_filter>
+can_extended_identifier_filter();
 
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter0();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter1();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter2();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter3();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter4();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter5();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter6();
-/// Accepts the extended IDs that match a mask
-export [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
-can_extended_mask_filter7();
+/**
+ * @brief Accepts the extended (29-bit) IDs that match a mask
+ *
+ * @tparam Index - which filter, from 0
+ * @return hal::static_ref<hal::can_mask_ext_filter> - the filter, which accepts
+ * nothing until `allow()` is called
+ */
+export template<hal::usize Index>
+[[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
+can_extended_mask_filter();
 }  // namespace hal::micromod
