@@ -20,32 +20,30 @@ on:
     types: [published]
 
 jobs:
-  v1_mod-lpc40-v5:
+  # One package per board, for the compiler libhal-arm-mcu 1.x is published for
+  v1:
     if: startsWith(github.ref, 'refs/tags/1.')
-    uses: ./.github/workflows/deploy_version.yml
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: mod-lpc40-v5
+            arch: cortex-m4f
+          - board: mod-stm32f1-v4
+            arch: cortex-m3
+          - board: mod-stm32f1-v5
+            arch: cortex-m3
+    uses: libhal/ci/.github/workflows/package_and_upload.yml@5.x.y
     with:
+      name: 🐉 v1 ${{ matrix.board }}
+      runner_os: ubuntu-24.04
+      os: baremetal
+      arch: ${{ matrix.arch }}
+      compiler_profile: hal/tc/llvm-20
+      extra_conan_arguments: -pr:h hal/bsp/${{ matrix.board }}
+      dir: v1
       version: ${{ github.ref_name }}
-      profile: conan/profiles/v1/mod-lpc40-v5
-      compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
-      compiler_profile: v1/arm-gcc-12.3
-    secrets: inherit
-
-  v1_mod-stm32f1-v4:
-    if: startsWith(github.ref, 'refs/tags/1.')
-    uses: ./.github/workflows/deploy_version.yml
-    with:
-      version: ${{ github.ref_name }}
-      profile: conan/profiles/v1/mod-stm32f1-v4
-      compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
-      compiler_profile: v1/arm-gcc-12.3
-    secrets: inherit
-
-  v1_mod-stm32f1-v5:
-    if: startsWith(github.ref, 'refs/tags/1.')
-    uses: ./.github/workflows/deploy_version.yml
-    with:
-      version: ${{ github.ref_name }}
-      profile: conan/profiles/v1/mod-stm32f1-v5
-      compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
-      compiler_profile: v1/arm-gcc-12.3
-    secrets: inherit
+      remote_url: https://libhal.jfrog.io/artifactory/api/conan/trunk-conan
+    secrets:
+      conan_remote_password: ${{ secrets.JFROG_LIBHAL_TRUNK_ID_TOKEN }}
+      conan_remote_user: ${{ secrets.JFROG_LIBHAL_TRUNK_ID_TOKEN_USER }}
