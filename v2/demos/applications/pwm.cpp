@@ -28,11 +28,13 @@ void application()
   auto pwm1 = hal::micromod::pwm1();
   pwm0->frequency(1 * kHz);
   pwm1->frequency(20 * kHz);
+  auto channel0 = pwm0->channels()[0];
+  auto channel1 = pwm1->channels()[0];
 
   while (true) {
     for (hal::u16 percent = 0; percent <= 100; percent++) {
-      pwm0->channels()[0].duty_cycle(hal::scale{ percent, 100 });
-      pwm1->channels()[0].duty_cycle(
+      channel0.duty_cycle(hal::scale{ percent, 100 });
+      channel1.duty_cycle(
         hal::scale{ static_cast<hal::u16>(100 - percent), 100 });
       hal::sleep_for(20ms);
     }

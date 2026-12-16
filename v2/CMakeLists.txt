@@ -29,19 +29,19 @@ libhal_project_init()
 if(LIBHAL_MICROMOD_BOARD STREQUAL "mod-stm32f1-v4")
     set(board_sources
         src/stm32f1/common.cpp
-        src/stm32f1/internal_clock.cpp
+        src/stm32f1/platform_init_internal_clock.cpp
         src/stm32f1/software_spi.cpp
     )
 elseif(LIBHAL_MICROMOD_BOARD STREQUAL "mod-stm32f1-v5")
     set(board_sources
         src/stm32f1/common.cpp
-        src/stm32f1/crystal_8mhz.cpp
+        src/stm32f1/platform_init_8mhz_crystal.cpp
         src/stm32f1/software_spi.cpp
     )
 elseif(LIBHAL_MICROMOD_BOARD STREQUAL "mod-stm32f1-p7")
     set(board_sources
         src/stm32f1/common.cpp
-        src/stm32f1/crystal_8mhz.cpp
+        src/stm32f1/platform_init_8mhz_crystal.cpp
         src/stm32f1/hardware_spi.cpp
     )
 else()

@@ -149,7 +149,8 @@ export [[nodiscard]] hal::static_ref<hal::adc16> a1();
  * ```cpp
  * auto pwm = hal::micromod::pwm0();
  * pwm->frequency(1 * mp_units::si::unit_symbols::kHz);
- * pwm->channels()[0].duty_cycle(hal::scale{ 25, 100 });  // 25%
+ * auto channel = pwm->channels()[0];
+ * channel.duty_cycle(hal::scale{ 25, 100 });  // 25%
  * ```
  *
  * @return hal::static_ref<hal::pwm16> - a PWM with one channel
@@ -200,15 +201,14 @@ i2c_interrupt_pin();
  *
  * ```cpp
  * static hal::no_op_lock single_context;
- * static hal::spi_bus_manager bus(*hal::micromod::spi(), single_context);
- * static auto device = bus.acquire_channel(*hal::micromod::spi_chip_select(),
+ * static hal::spi_bus_manager bus(hal::micromod::spi(), single_context);
+ * static auto device = bus.acquire_channel(hal::micromod::spi_chip_select(),
  *                                          { .clock_rate = 1 * MHz });
  * device.transfer({ command }, { response });
  * ```
  *
- * Set the clock rate. The default of 100 kHz is slower than the bus of some
- * boards can go, and `acquire_channel()` throws
- * `hal::operation_not_supported` for a rate the bus can't slow down to.
+ * `acquire_channel()` throws `hal::operation_not_supported` for a clock rate
+ * the board's bus can't slow down to.
  *
  * @return hal::static_ref<hal::raw_spi_bus> - the bus
  */

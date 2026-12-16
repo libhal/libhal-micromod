@@ -30,5 +30,6 @@ void application()
              "then blinks twice and pauses, forever.\n");
   hal::sleep_for(5s);
 
+  hal::write(*console, "Throwing hal::unknown now...\n");
   throw hal::unknown(nullptr);
 }

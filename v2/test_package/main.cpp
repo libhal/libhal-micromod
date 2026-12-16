@@ -25,10 +25,8 @@ int main()
   auto console = hal::micromod::console(receive_buffer);
   auto led = hal::micromod::led();
 
-  while (true) {
-    using namespace std::chrono_literals;
-    led->level(not led->level());
-    console->write({});
-    hal::sleep_for(500ms);
-  }
+  led->level(not led->level());
+  console->write({});
+
+  return 0;
 }
