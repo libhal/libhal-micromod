@@ -8,12 +8,23 @@
 A board library for the Sparkfun MicroMod pinout and board protocol that is
 compatible with libhal.
 
+## 🗂️ Versions
+
+This repository holds one directory per major version:
+
+| Directory | Package version | Requires |
+| --------- | --------------- | -------- |
+| `v1/`     | `1.x.y`         | libhal 4 |
+
+Each directory is built and released on its own. The commands below are for
+`v1/`.
+
 ## 📚 Software APIs & Usage
 
 To learn about the available drivers and APIs see the
 [API Reference](https://libhal.github.io/latest/api/)
 documentation page or look at the headers in the
-[`include/libhal-micromod`](https://github.com/libhal/libhal-micromod/tree/main/include/libhal-micromod)
+[`v1/include/libhal-micromod`](https://github.com/libhal/libhal-micromod/tree/main/v1/include/libhal-micromod)
 directory.
 
 ## 🧰 Getting Started with libhal
@@ -22,53 +33,43 @@ Checkout the
 [🚀 Getting Started](https://libhal.github.io/getting_started/)
 instructions.
 
-## 🛠️ Install MicroMod Profiles
+## 🛠️ Install the profiles
 
-In order to build applications using the MicroMod library, you need the MicroMod
-profiles. To install them onto your system run:
-
-```bash
-conan config install -sf conan/profiles/v1 -tf profiles https://github.com/libhal/libhal-micromod.git
-```
-
-If you haven't already, install the ARM GCC profiles as well:
+The compiler and board profiles come from
+[conan-config2](https://github.com/libhal/conan-config2). To install or update
+them, run:
 
 ```bash
-conan config install -tf profiles -sf conan/profiles/v1 https://github.com/libhal/arm-gnu-toolchain.git
+conan config install https://github.com/libhal/conan-config2.git
+conan hal setup
 ```
 
-> [!INFO]
-> To see what profiles are currently supported by this package, simply look
-> through the `conan/profiles/v1` directory.
+`v1/` is built and tested with the `hal/tc/llvm-20` compiler profile and these
+board profiles:
+
+| Board                 | Profile                  |
+| --------------------- | ------------------------ |
+| LPC4078 MicroMod V5   | `hal/bsp/mod-lpc40-v5`   |
+| STM32F103 MicroMod V4 | `hal/bsp/mod-stm32f1-v4` |
+| STM32F103 MicroMod V5 | `hal/bsp/mod-stm32f1-v5` |
 
 ## 🏗️ Building the demos
 
-Run the following command to build the applications in the `demos/` directory:
-
-### Building for the lpc4078 v5 micromod
-
-```bash
-conan build demos -pr mod-lpc40-v5 -pr arm-gcc-12.3
-```
-
-### Building for the stm32f103 micromod
-
-For V4:
+Build the applications in the `v1/demos/` directory with the profile of your
+board. For example, for the LPC4078 V5 MicroMod:
 
 ```bash
-conan build demos -pr mod-stm32f1-v4 -pr arm-gcc-12.3
+conan build v1/demos -pr:a hal/tc/llvm-20 -pr:h hal/bsp/mod-lpc40-v5 --build=missing
 ```
 
-For V5:
-
-```bash
-conan build demos -pr mod-stm32f1-v5 -pr arm-gcc-12.3
-```
+`--build=missing` builds any dependency that isn't published for this compiler
+and board.
 
 ## 💾 Flashing the MicroMod demos
 
 The final build files will be in the
-`libhal-micromod/demos/build/micromod/<insert_profile_name>/Release`.
+`libhal-micromod/v1/demos/build/micromod/<board>/Release`, where `<board>` is
+the last part of the profile's name.
 The usual rules for a libhal build directory exists here. For every `.cpp`
 source file in the applications directory, there will be a `.elf.bin` file in
 the build directory. Use the following flashing commands for the micromod
@@ -78,7 +79,7 @@ device.
 ### Flashing lpc4078 v5 MicroMod via USB to serial
 
 ```bash
-nxpprog --device /dev/tty.usbserial-1102 --control --cpu lpc4078 --binary demos/build/micromod/mod-lpc40-v5/blinker.elf.bin
+nxpprog --device /dev/tty.usbserial-1102 --control --cpu lpc4078 --binary v1/demos/build/micromod/mod-lpc40-v5/Release/blinker.elf.bin
 ```
 
 ### Flashing stm32f103 v4 MicroMod via USB to serial
@@ -86,13 +87,13 @@ nxpprog --device /dev/tty.usbserial-1102 --control --cpu lpc4078 --binary demos/
 For V4:
 
 ```bash
-stm32loader -p /dev/tty.usbserial-1102 -e -w -v demos/build/micromod/mod-stm32f1-v4/blinker.elf.bin
+stm32loader -p /dev/tty.usbserial-1102 -e -w -v v1/demos/build/micromod/mod-stm32f1-v4/Release/blinker.elf.bin
 ```
 
 For V5:
 
 ```bash
-stm32loader -p /dev/tty.usbserial-1102 -e -w -v demos/build/micromod/mod-stm32f1-v5/blinker.elf.bin
+stm32loader -p /dev/tty.usbserial-1102 -e -w -v v1/demos/build/micromod/mod-stm32f1-v5/Release/blinker.elf.bin
 ```
 
 ### Flashing using PyOCD over JTAG/SWD
@@ -110,8 +111,8 @@ details.
 For reference the flashing command is:
 
 ```bash
-pyocd flash --target lpc4088 demos/build/lpc4078/MinSizeRel/blinker.elf.bin
-pyocd flash --target stm32f103rc demos/build/stm32f103c8/MinSizeRel/blinker.elf.bin
+pyocd flash --target lpc4088 v1/demos/build/micromod/mod-lpc40-v5/Release/blinker.elf.bin
+pyocd flash --target stm32f103rc v1/demos/build/micromod/mod-stm32f1-v5/Release/blinker.elf.bin
 ```
 
 > [!NOTE]
@@ -165,7 +166,7 @@ The major number will increment in the event of:
 2. A behavior change
 
 We define an API break as an intentional change to the public interface, found
-within the `include/` directory, that removes or changes an API in such a way
+within the `v1/include/` directory, that removes or changes an API in such a way
 that code that previously built would no longer be capable of building.
 
 We define a "behavior change" as an intentional change to the documentation of
@@ -194,12 +195,12 @@ The patch number will increment if:
 
 1. Bug fixes that align code to the behavior of an API, improves performance
    or improves code size efficiency.
-2. Any changes occur within the `/include/libhal-micromod/experimental`
+2. Any changes occur within the `/v1/include/libhal-micromod/experimental`
    directory.
 3. An ABI break
 
 For now, you cannot expect ABI or API stability with anything in the
-`/include/libhal-micromod/experimental` directory.
+`/v1/include/libhal-micromod/experimental` directory.
 
 ABI breaks with board libraries used directly in applications do cause no issue
 and thus are allowed to be patch changes.

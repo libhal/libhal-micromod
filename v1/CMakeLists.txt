@@ -46,3 +46,9 @@ libhal_make_library(
   LINK_LIBRARIES
   libhal::${platform_library}
 )
+
+# The STM32F1 boards use libhal-arm-mcu functions that its later 1.x releases
+# deprecate. Keep the warnings, but don't let them fail the build.
+target_compile_options(libhal-micromod PRIVATE
+  -Wno-error=deprecated-declarations
+)
