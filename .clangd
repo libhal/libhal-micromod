@@ -1,9 +1,0 @@
-If:
-  PathMatch: v1/demos/.*
-  CompileFlags:
-    CompilationDatabase: v1/demos
-    BuiltinHeaders: QueryDriver
-Else:
-  CompileFlags:
-    CompilationDatabase: v1
-    BuiltinHeaders: QueryDriver
