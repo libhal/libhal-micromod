@@ -30,8 +30,8 @@ void application()
 
   static hal::no_op_lock single_context;
   static hal::spi_bus_manager bus(hal::micromod::spi(), single_context);
-  static auto device = bus.acquire_channel(hal::micromod::spi_chip_select(),
-                                           { .clock_rate = 1 * MHz });
+  static hal::spi_bus_channel device(
+    bus, hal::micromod::spi_chip_select(), { .clock_rate = 1 * MHz });
 
   hal::write(*console, "Connect SDO to SDI to read back what is sent.\n");
 

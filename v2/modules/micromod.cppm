@@ -196,18 +196,18 @@ i2c_interrupt_pin();
 /**
  * @brief The connector's main SPI bus
  *
- * Give it to a `hal::spi_bus_manager`, which makes a `hal::spi_channel` for
- * each device from its chip select pin:
+ * Give it to a `hal::spi_bus_manager`, and construct a `hal::spi_bus_channel`
+ * for each device from its chip select pin:
  *
  * ```cpp
  * static hal::no_op_lock single_context;
  * static hal::spi_bus_manager bus(hal::micromod::spi(), single_context);
- * static auto device = bus.acquire_channel(hal::micromod::spi_chip_select(),
- *                                          { .clock_rate = 1 * MHz });
+ * static hal::spi_bus_channel device(
+ *   bus, hal::micromod::spi_chip_select(), { .clock_rate = 1 * MHz });
  * device.transfer({ command }, { response });
  * ```
  *
- * `acquire_channel()` throws `hal::operation_not_supported` for a clock rate
+ * `hal::spi_bus_channel` throws `hal::operation_not_supported` for a clock rate
  * the board's bus can't slow down to.
  *
  * @return hal::static_ref<hal::raw_spi_bus> - the bus
