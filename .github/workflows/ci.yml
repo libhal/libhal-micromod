@@ -39,6 +39,7 @@ jobs:
       pull-requests: read
     outputs:
       v1: ${{ steps.filter.outputs.v1 }}
+      v2: ${{ steps.filter.outputs.v2 }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -48,6 +49,11 @@ jobs:
             v1:
               - "v1/**"
               - ".github/workflows/ci.yml"
+            v2:
+              - "v2/**"
+              - ".github/workflows/ci.yml"
+              - ".pre-commit-config.yaml"
+              - ".cspell.json"
 
   # Builds the package for a board, then the demos against it. libhal-arm-mcu 1.x
   # is only published for Clang 20 and GCC 14, and libhal-util 5.x without any
@@ -75,6 +81,66 @@ jobs:
       extra_conan_arguments: --build=missing
     secrets: inherit
 
+  # Formatting, spelling and whitespace for v2/, from .pre-commit-config.yaml
+  v2_lint:
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.v2 == 'true'
+    name: 🧹 v2 lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: pre-commit/action@v3.0.1
+
+  # Builds the package for a board, then the demos against it. The package is
+  # created as libhal-micromod/latest, which is what the demos require.
+  v2_boards:
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.v2 == 'true'
+    name: 🐉 v2 ${{ matrix.board }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        board:
+          - mod-stm32f1-v4
+          - mod-stm32f1-v5
+          - mod-stm32f1-p7
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 📥 Install Conan 2.33.0
+        run: pipx install conan==2.33.0
+
+      - name: 📡 Install libhal conan config
+        run: conan config install https://github.com/libhal/conan-config2.git
+
+      - name: 📡 Set up libhal
+        run: conan hal setup
+
+      # Every board here is an STM32F103C8, so one profile plus the board's name
+      # describes each of them.
+      - name: 📦 Create libhal-micromod/latest
+        run: >-
+          conan create v2 --version=latest
+          -pr:a hal/tc/llvm-23 -pr:h hal/bsp/mod-stm32f1-v5
+          -o:h "*:micromod_board=${{ matrix.board }}"
+          -s:h build_type=MinSizeRel --build=missing
+
+      - name: 🏗️ Build the demos
+        run: >-
+          conan build v2/demos
+          -pr:a hal/tc/llvm-23 -pr:h hal/bsp/mod-stm32f1-v5
+          -o:h "*:micromod_board=${{ matrix.board }}"
+          -s:h build_type=MinSizeRel --build=missing
+
   # Single status check for branch protection. Passes when every needed job
   # either succeeded or was skipped because its directory was untouched.
   ci_status:
@@ -83,6 +149,8 @@ jobs:
     needs:
       - changes
       - v1_boards
+      - v2_lint
+      - v2_boards
     runs-on: ubuntu-latest
     steps:
       - name: Check job results
