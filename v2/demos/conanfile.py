@@ -40,7 +40,7 @@ class demos(ConanFile):
         self.requires("libhal-micromod/latest")
         # TODO(#44): drop include_prerelease once libhal 5.0.0 and libhal-util
         # 6.0.0 are released.
-        self.requires("libhal/[>=5.0.0-alpha.38 <6, include_prerelease]")
+        self.requires("libhal/[>=5.0.0-alpha.39 <6, include_prerelease]")
         self.requires("libhal-util/[>=6.0.0-alpha.26 <7, include_prerelease]")
         self.requires("libexcept/[>=0.1.18 <0.2]")
 
