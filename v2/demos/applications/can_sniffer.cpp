@@ -45,11 +45,11 @@ void application()
     while (printed != can->receive_count()) {
       auto const message = received[printed];
       hal::print<64>(*console,
-                     "id = 0x%" PRIX32 ", length = %u, payload =",
+                     "id = 0x%" PRIX32 ", length = %" PRIu8 ", payload =",
                      message.id,
-                     static_cast<unsigned>(message.length));
+                     message.length);
       for (auto const byte : std::span(message.payload).first(message.length)) {
-        hal::print<8>(*console, " 0x%02X", static_cast<unsigned>(byte));
+        hal::print<8>(*console, " 0x%02" PRIX8, byte);
       }
       hal::write(*console, "\n");
       printed++;

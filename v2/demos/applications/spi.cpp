@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <cinttypes>
+
 import std;
 
 import hal;
@@ -40,7 +42,7 @@ void application()
     device.transfer({ sent }, { received });
     hal::write(*console, "Received:");
     for (auto const byte : received) {
-      hal::print<8>(*console, " 0x%02X", static_cast<unsigned>(byte));
+      hal::print<8>(*console, " 0x%02" PRIX8, byte);
     }
     hal::write(*console, "\n");
     hal::sleep_for(1s);

@@ -26,8 +26,8 @@ void application()
   auto console = hal::micromod::console(receive_buffer);
 
   hal::write(*console,
-             "Throwing an exception nothing catches in 5 seconds. The LED "
-             "then blinks twice and pauses, forever.\n");
+             "Throwing an uncaught exception in 5 seconds to run the "
+             "terminate handler.\n");
   hal::sleep_for(5s);
 
   hal::write(*console, "Throwing hal::unknown now...\n");

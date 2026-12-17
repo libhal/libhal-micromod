@@ -33,9 +33,9 @@ void application()
 
   while (true) {
     for (hal::u16 percent = 0; percent <= 100; percent++) {
+      hal::u16 const opposite_percent = 100 - percent;
       channel0.duty_cycle(hal::scale{ percent, 100 });
-      channel1.duty_cycle(
-        hal::scale{ static_cast<hal::u16>(100 - percent), 100 });
+      channel1.duty_cycle(hal::scale{ opposite_percent, 100 });
       hal::sleep_for(20ms);
     }
   }

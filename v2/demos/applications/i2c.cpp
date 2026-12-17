@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <cinttypes>
+
 import std;
 
 import hal;
@@ -31,7 +33,7 @@ void application()
     // 0x00-0x07 and 0x78-0x7F are reserved addresses.
     for (hal::byte address = 0x08; address < 0x78; address++) {
       if (hal::probe(*i2c, address)) {
-        hal::print<8>(*console, " 0x%02X", static_cast<unsigned>(address));
+        hal::print<8>(*console, " 0x%02" PRIX8, address);
       }
     }
     hal::write(*console, "\n");
