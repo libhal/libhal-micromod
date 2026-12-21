@@ -21,8 +21,7 @@ int main()
 {
   hal::micromod::initialize_platform();
 
-  static std::array<hal::byte, 32> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  auto console = hal::micromod::console();
   auto led = hal::micromod::led();
 
   led->level(not led->level());

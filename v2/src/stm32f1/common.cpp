@@ -44,11 +44,17 @@ hal::static_ref<hal::output_pin> led()
   return pin;
 }
 
-hal::static_ref<hal::serial> console(std::span<hal::byte> p_receive_buffer)
+hal::static_ref<hal::serial> console()
 {
+  static std::array<hal::byte, 128> receive_buffer{};
   static hal::stm32f1::usart usart1(hal::stm32f1::peripheral::usart1,
-                                    p_receive_buffer);
+                                    receive_buffer);
   return usart1;
+}
+
+void connect_stdio()
+{
+  hal::cortex_m::connect_stdio(console());
 }
 
 hal::static_ref<hal::serial> uart1(std::span<hal::byte> p_receive_buffer)

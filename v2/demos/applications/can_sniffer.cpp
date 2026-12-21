@@ -22,8 +22,7 @@ import hal.micromod;
 
 void application()
 {
-  static std::array<hal::byte, 32> console_buffer{};
-  auto console = hal::micromod::console(console_buffer);
+  hal::micromod::connect_stdio();
 
   hal::micromod::can_bus_manager()->baud_rate(1'000'000);
 
@@ -36,7 +35,7 @@ void application()
   hal::micromod::can_extended_mask_filter<0>()->allow(
     hal::can_mask_ext{ .id = 0, .mask = 0 });
 
-  hal::write(*console, "Waiting for CAN messages at 1 Mbit/s...\n");
+  std::printf("Waiting for CAN messages at 1 Mbit/s...\n");
 
   hal::usize printed = 0;
   while (true) {
@@ -44,14 +43,13 @@ void application()
     // Indexes into received wrap around its end
     while (printed != can->receive_count()) {
       auto const message = received[printed];
-      hal::print<64>(*console,
-                     "id = 0x%" PRIX32 ", length = %" PRIu8 ", payload =",
-                     message.id,
-                     message.length);
+      std::printf("id = 0x%" PRIX32 ", length = %" PRIu8 ", payload =",
+                  message.id,
+                  message.length);
       for (auto const byte : std::span(message.payload).first(message.length)) {
-        hal::print<8>(*console, " 0x%02" PRIX8, byte);
+        std::printf(" 0x%02" PRIX8, byte);
       }
-      hal::write(*console, "\n");
+      std::printf("\n");
       printed++;
     }
   }

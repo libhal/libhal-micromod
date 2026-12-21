@@ -20,8 +20,8 @@ import hal.micromod;
 
 void application()
 {
-  static std::array<hal::byte, 128> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  // Uses the port directly, rather than stdio
+  auto console = hal::micromod::console();
 
   hal::write(*console, "Anything sent is echoed back.\n");
 

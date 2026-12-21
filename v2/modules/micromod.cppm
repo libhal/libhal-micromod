@@ -58,9 +58,25 @@ namespace hal::micromod {
  * @brief Set up the clocks, the interrupts and `hal::sleep_for()`
  *
  * Runs the processor at the board's highest clock speed. Call it once, at the
- * start of `main()`, before any other function here.
+ * start of `main()`, before any other function here. To use `std::printf()`
+ * and the rest of stdio, call `connect_stdio()` next.
  */
 export void initialize_platform();
+
+/**
+ * @brief Connect `stdin`, `stdout` and `stderr` to `console()`
+ *
+ * After this call, `std::printf()`, `std::getchar()` and the rest of stdio use
+ * the console. Until it, writes print nothing and reads fail. See
+ * `hal::cortex_m::connect_stdio()` for how the streams behave.
+ *
+ * ```cpp
+ * hal::micromod::initialize_platform();
+ * hal::micromod::connect_stdio();
+ * std::printf("Hello, World!\n");
+ * ```
+ */
+export void connect_stdio();
 
 /// Restart the program by resetting the processor
 export [[noreturn]] void reset();
@@ -86,20 +102,15 @@ export [[nodiscard]] hal::static_ref<hal::output_pin> led();
 /**
  * @brief The serial port that reaches a computer over the USB connector
  *
- * ```cpp
- * static std::array<hal::byte, 128> receive_buffer{};
- * auto console = hal::micromod::console(receive_buffer);
- * hal::write(*console, "Hello, World!\n");
- * ```
+ * `initialize_platform()` connects stdio to it, so most programs print with
+ * `std::printf()` and don't need this. Use it for what stdio can't do, such as
+ * changing the baud rate with `configure()`, or passing the port to a driver
+ * that takes a `hal::serial`.
  *
- * @param p_receive_buffer - where received bytes go. Only the first call's
- * buffer is used, so later calls can pass `{}`.
  * @return hal::static_ref<hal::serial> - the console, at 115,200 baud until
- * `configure()` changes it
- * @pre The first call's buffer has static storage duration and isn't empty.
+ * `configure()` changes it, with a 128 byte receive buffer
  */
-export [[nodiscard]] hal::static_ref<hal::serial> console(
-  std::span<hal::byte> p_receive_buffer);
+export [[nodiscard]] hal::static_ref<hal::serial> console();
 
 /**
  * @brief The serial port on the connector's TX1 and RX1 pins
