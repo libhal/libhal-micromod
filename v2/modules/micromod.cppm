@@ -27,8 +27,10 @@ import hal;
  *
  * Call `initialize_platform()` first, and once. Each of the other functions
  * constructs its driver on its first call and returns the same driver after
- * that. Drivers live for the rest of the program. The exception is `console()`,
- * which `connect_stdio()` or `setup_console()` constructs.
+ * that. Drivers live for the rest of the program. The exceptions are the serial
+ * ports, which need a receive buffer. `connect_stdio()` or `setup_console()`
+ * constructs `console()`, `setup_uart1()` constructs `uart1()`, and
+ * `setup_uart2()` constructs `uart2()`.
  *
  * Most functions fail the same way: the first call throws
  * `hal::device_or_resource_busy` if a pin or peripheral it needs is already in
@@ -145,28 +147,54 @@ export void setup_console(hal::static_span<hal::byte> p_receive_buffer);
 export [[nodiscard]] hal::static_ref<hal::serial> console();
 
 /**
+ * @brief Set up the serial port on the connector's TX1 and RX1 pins
+ *
+ * ```cpp
+ * static std::array<hal::byte, 128> receive_buffer{};
+ * hal::micromod::setup_uart1(receive_buffer);
+ * auto uart = hal::micromod::uart1();
+ * ```
+ *
+ * @param p_receive_buffer - where received bytes go. It has to be a static
+ * array, since the port uses it for the rest of the program. A program that
+ * never reads can pass a 1 byte buffer.
+ * @throws hal::device_or_resource_busy - if the port is already set up, or its
+ * pins or peripheral are in use
+ */
+export void setup_uart1(hal::static_span<hal::byte> p_receive_buffer);
+
+/**
  * @brief The serial port on the connector's TX1 and RX1 pins
  *
- * @param p_receive_buffer - where received bytes go. Only the first call's
- * buffer is used, so later calls can pass `{}`.
+ * Call `setup_uart1()` first.
+ *
  * @return hal::static_ref<hal::serial> - the port, at 115,200 baud until
  * `configure()` changes it
- * @pre The first call's buffer has static storage duration and isn't empty.
+ * @throws hal::operation_not_permitted - if the port isn't set up yet
  */
-export [[nodiscard]] hal::static_ref<hal::serial> uart1(
-  std::span<hal::byte> p_receive_buffer);
+export [[nodiscard]] hal::static_ref<hal::serial> uart1();
+
+/**
+ * @brief Set up the serial port on the connector's TX2 and RX2 pins
+ *
+ * @param p_receive_buffer - where received bytes go. It has to be a static
+ * array, since the port uses it for the rest of the program. A program that
+ * never reads can pass a 1 byte buffer.
+ * @throws hal::device_or_resource_busy - if the port is already set up, or its
+ * pins or peripheral are in use
+ */
+export void setup_uart2(hal::static_span<hal::byte> p_receive_buffer);
 
 /**
  * @brief The serial port on the connector's TX2 and RX2 pins
  *
- * @param p_receive_buffer - where received bytes go. Only the first call's
- * buffer is used, so later calls can pass `{}`.
+ * Call `setup_uart2()` first.
+ *
  * @return hal::static_ref<hal::serial> - the port, at 115,200 baud until
  * `configure()` changes it
- * @pre The first call's buffer has static storage duration and isn't empty.
+ * @throws hal::operation_not_permitted - if the port isn't set up yet
  */
-export [[nodiscard]] hal::static_ref<hal::serial> uart2(
-  std::span<hal::byte> p_receive_buffer);
+export [[nodiscard]] hal::static_ref<hal::serial> uart2();
 
 // =============================================================================
 // Analog and PWM
