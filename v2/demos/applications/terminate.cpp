@@ -22,7 +22,8 @@ void application()
 {
   using namespace std::chrono_literals;
 
-  hal::micromod::connect_stdio();
+  static std::array<hal::byte, 32> receive_buffer{};
+  hal::micromod::connect_stdio(receive_buffer);
 
   std::printf(
     "Throwing an uncaught exception in 5 seconds to run the terminate "

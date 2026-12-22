@@ -13,7 +13,6 @@ against this library runs on any board it supports.
 import std;
 
 import hal;
-import hal.util;
 import hal.micromod;
 
 int main()
@@ -23,12 +22,12 @@ int main()
   hal::micromod::initialize_platform();
 
   static std::array<hal::byte, 128> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  hal::micromod::connect_stdio(receive_buffer);
   auto led = hal::micromod::led();
 
   while (true) {
     led->level(not led->level());
-    hal::write(*console, "Hello, World!\n");
+    std::printf("Hello, World!\n");
     hal::sleep_for(500ms);
   }
 }

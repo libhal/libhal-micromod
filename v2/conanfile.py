@@ -73,7 +73,7 @@ class libhal_micromod_conan(ConanFile):
                       transitive_headers=True)
         self.requires("libhal-util/[>=6.0.0-alpha.26 <7, include_prerelease]")
         self.requires(
-            "libhal-arm-mcu/[>=2.0.0-alpha.15 <3, include_prerelease]")
+            "libhal-arm-mcu/[>=2.0.0-alpha.16 <3, include_prerelease]")
 
     def package_id(self):
         # This library holds libhal-arm-mcu's drivers by value, so it must be
