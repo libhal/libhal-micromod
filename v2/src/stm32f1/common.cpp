@@ -49,13 +49,10 @@ namespace {
 constinit hal::serial* console_port = nullptr;
 }  // namespace
 
-void setup_console(std::span<hal::byte> p_receive_buffer)
+void setup_console_with(std::span<hal::byte> p_receive_buffer)
 {
   if (console_port != nullptr) {
     throw hal::device_or_resource_busy(console_port);
-  }
-  if (p_receive_buffer.empty()) {
-    throw hal::argument_out_of_domain(nullptr);
   }
   static hal::stm32f1::usart usart1(hal::stm32f1::peripheral::usart1,
                                     p_receive_buffer);
@@ -67,13 +64,13 @@ hal::static_ref<hal::serial> console()
   if (console_port == nullptr) {
     throw hal::operation_not_permitted(nullptr);
   }
-  // setup_console() only stores the address of a static object
+  // setup_console_with() only stores the address of a static object
   return hal::static_ref<hal::serial>::unsafe_assume_static(*console_port);
 }
 
-void connect_stdio(std::span<hal::byte> p_receive_buffer)
+void connect_stdio_with(std::span<hal::byte> p_receive_buffer)
 {
-  setup_console(p_receive_buffer);
+  setup_console_with(p_receive_buffer);
   hal::cortex_m::connect_stdio(console());
 }
 

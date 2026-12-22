@@ -23,7 +23,7 @@ import hal.micromod;
 void application()
 {
   static std::array<hal::byte, 32> receive_buffer{};
-  hal::micromod::connect_stdio(receive_buffer);
+  hal::micromod::connect_stdio(hal::static_ref(receive_buffer));
 
   hal::micromod::can_bus_manager()->baud_rate(1'000'000);
 

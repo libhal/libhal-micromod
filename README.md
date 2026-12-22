@@ -22,7 +22,7 @@ int main()
   hal::micromod::initialize_platform();
 
   static std::array<hal::byte, 128> receive_buffer{};
-  hal::micromod::connect_stdio(receive_buffer);
+  hal::micromod::connect_stdio(hal::static_ref(receive_buffer));
   auto led = hal::micromod::led();
 
   while (true) {
