@@ -25,7 +25,8 @@ void application()
   using namespace std::chrono_literals;
 
   static std::array<hal::byte, 32> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  hal::micromod::connect_stdio(receive_buffer);
+
   auto a0 = hal::micromod::a0();
   auto a1 = hal::micromod::a1();
 
@@ -33,8 +34,7 @@ void application()
     // Each reading goes from 0 (0 V) to 65,535 (3.3 V)
     hal::u32 const reading0 = a0->read();
     hal::u32 const reading1 = a1->read();
-    hal::print<64>(
-      *console, "A0 = %5" PRIu32 ", A1 = %5" PRIu32 "\n", reading0, reading1);
+    std::printf("A0 = %5" PRIu32 ", A1 = %5" PRIu32 "\n", reading0, reading1);
     hal::sleep_for(250ms);
   }
 }

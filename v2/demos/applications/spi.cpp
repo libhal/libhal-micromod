@@ -26,25 +26,25 @@ void application()
   using namespace mp_units::si::unit_symbols;
 
   static std::array<hal::byte, 32> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  hal::micromod::connect_stdio(receive_buffer);
 
   static hal::no_op_lock single_context;
   static hal::spi_bus_manager bus(hal::micromod::spi(), single_context);
   static hal::spi_bus_channel device(
     bus, hal::micromod::spi_chip_select(), { .clock_rate = 1 * MHz });
 
-  hal::write(*console, "Connect SDO to SDI to read back what is sent.\n");
+  std::printf("Connect SDO to SDI to read back what is sent.\n");
 
   std::array<hal::byte, 4> const sent{ 0xDE, 0xAD, 0xBE, 0xEF };
   while (true) {
     std::array<hal::byte, 4> received{};
     // Selects the device for the length of the transfer
     device.transfer({ sent }, { received });
-    hal::write(*console, "Received:");
+    std::printf("Received:");
     for (auto const byte : received) {
-      hal::print<8>(*console, " 0x%02" PRIX8, byte);
+      std::printf(" 0x%02" PRIX8, byte);
     }
-    hal::write(*console, "\n");
+    std::printf("\n");
     hal::sleep_for(1s);
   }
 }

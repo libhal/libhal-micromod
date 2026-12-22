@@ -25,18 +25,19 @@ void application()
   using namespace std::chrono_literals;
 
   static std::array<hal::byte, 32> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  hal::micromod::connect_stdio(receive_buffer);
+
   auto i2c = hal::micromod::i2c();
 
   while (true) {
-    hal::write(*console, "Devices found:");
+    std::printf("Devices found:");
     // 0x00-0x07 and 0x78-0x7F are reserved addresses.
     for (hal::byte address = 0x08; address < 0x78; address++) {
       if (hal::probe(*i2c, address)) {
-        hal::print<8>(*console, " 0x%02" PRIX8, address);
+        std::printf(" 0x%02" PRIX8, address);
       }
     }
-    hal::write(*console, "\n");
+    std::printf("\n");
     hal::sleep_for(1s);
   }
 }

@@ -23,13 +23,13 @@ void application()
   using namespace std::chrono_literals;
 
   static std::array<hal::byte, 32> receive_buffer{};
-  auto console = hal::micromod::console(receive_buffer);
+  hal::micromod::connect_stdio(receive_buffer);
 
-  hal::write(*console,
-             "Throwing an uncaught exception in 5 seconds to run the "
-             "terminate handler.\n");
+  std::printf(
+    "Throwing an uncaught exception in 5 seconds to run the terminate "
+    "handler.\n");
   hal::sleep_for(5s);
 
-  hal::write(*console, "Throwing hal::unknown now...\n");
+  std::printf("Throwing hal::unknown now...\n");
   throw hal::unknown(nullptr);
 }

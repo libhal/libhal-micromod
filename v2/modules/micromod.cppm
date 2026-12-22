@@ -27,7 +27,8 @@ import hal;
  *
  * Call `initialize_platform()` first, and once. Each of the other functions
  * constructs its driver on its first call and returns the same driver after
- * that. Drivers live for the rest of the program.
+ * that. Drivers live for the rest of the program. The exception is `console()`,
+ * which `connect_stdio()` or `setup_console()` constructs.
  *
  * Most functions fail the same way: the first call throws
  * `hal::device_or_resource_busy` if a pin or peripheral it needs is already in
@@ -58,9 +59,36 @@ namespace hal::micromod {
  * @brief Set up the clocks, the interrupts and `hal::sleep_for()`
  *
  * Runs the processor at the board's highest clock speed. Call it once, at the
- * start of `main()`, before any other function here.
+ * start of `main()`, before any other function here. To use `std::printf()`
+ * and the rest of stdio, call `connect_stdio()` next.
  */
 export void initialize_platform();
+
+/**
+ * @brief Set up the console and connect `stdin`, `stdout` and `stderr` to it
+ *
+ * After this call, `std::printf()`, `std::getchar()` and the rest of stdio use
+ * the console, and `console()` returns it. Until this call, writes print
+ * nothing and reads fail. See `hal::cortex_m::connect_stdio()` for how the
+ * streams behave.
+ *
+ * ```cpp
+ * hal::micromod::initialize_platform();
+ * static std::array<hal::byte, 128> receive_buffer{};
+ * hal::micromod::connect_stdio(receive_buffer);
+ * std::printf("Hello, World!\n");
+ * ```
+ *
+ * This calls `setup_console()`, so call one or the other, not both.
+ *
+ * @param p_receive_buffer - where received bytes go until `stdin` reads them.
+ * It has to be a static array, since the console uses it for the rest of the
+ * program. When more bytes than it holds are waiting, the oldest are lost. A
+ * program that never reads can pass a 1 byte buffer.
+ * @throws hal::device_or_resource_busy - if the console is already set up, or
+ * its pins or peripheral are in use
+ */
+export void connect_stdio(hal::static_span<hal::byte> p_receive_buffer);
 
 /// Restart the program by resetting the processor
 export [[noreturn]] void reset();
@@ -84,22 +112,37 @@ export [[nodiscard]] hal::static_ref<hal::output_pin> led();
 // =============================================================================
 
 /**
- * @brief The serial port that reaches a computer over the USB connector
+ * @brief Set up the console without connecting stdio to it
+ *
+ * For programs that use the port directly. Programs that use `std::printf()`
+ * call `connect_stdio()` instead.
  *
  * ```cpp
  * static std::array<hal::byte, 128> receive_buffer{};
- * auto console = hal::micromod::console(receive_buffer);
- * hal::write(*console, "Hello, World!\n");
+ * hal::micromod::setup_console(receive_buffer);
+ * auto console = hal::micromod::console();
  * ```
  *
- * @param p_receive_buffer - where received bytes go. Only the first call's
- * buffer is used, so later calls can pass `{}`.
+ * @param p_receive_buffer - where received bytes go. It has to be a static
+ * array, since the console uses it for the rest of the program. A program that
+ * never reads can pass a 1 byte buffer.
+ * @throws hal::device_or_resource_busy - if the console is already set up, or
+ * its pins or peripheral are in use
+ */
+export void setup_console(hal::static_span<hal::byte> p_receive_buffer);
+
+/**
+ * @brief The serial port that reaches a computer over the USB connector
+ *
+ * Call `connect_stdio()` or `setup_console()` first. After `connect_stdio()`,
+ * use this for what stdio can't do, such as changing the baud rate with
+ * `configure()`, or passing the port to a driver that takes a `hal::serial`.
+ *
  * @return hal::static_ref<hal::serial> - the console, at 115,200 baud until
  * `configure()` changes it
- * @pre The first call's buffer has static storage duration and isn't empty.
+ * @throws hal::operation_not_permitted - if the console isn't set up yet
  */
-export [[nodiscard]] hal::static_ref<hal::serial> console(
-  std::span<hal::byte> p_receive_buffer);
+export [[nodiscard]] hal::static_ref<hal::serial> console();
 
 /**
  * @brief The serial port on the connector's TX1 and RX1 pins
