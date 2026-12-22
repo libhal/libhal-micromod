@@ -45,46 +45,50 @@ hal::static_ref<hal::output_pin> led()
 }
 
 namespace {
-/// Null until `setup_console()` constructs the console
-constinit hal::serial* console_port = nullptr;
+/// Throw if an earlier call constructed the driver with a different buffer. The
+/// call that constructs it always passes.
+template<class Driver, class T>
+void check_buffer(Driver& p_driver, hal::static_span<T> p_buffer)
+{
+  auto const current = p_driver.receive_buffer().span();
+  auto const requested = p_buffer.get();
+  if (current.data() != requested.data() or
+      current.size() != requested.size()) {
+    throw hal::device_or_resource_busy(&p_driver);
+  }
+}
 }  // namespace
 
-void setup_console(hal::static_span<hal::byte> p_receive_buffer)
+hal::static_ref<hal::serial> console(
+  hal::static_span<hal::byte> p_receive_buffer)
 {
-  if (console_port != nullptr) {
-    throw hal::device_or_resource_busy(console_port);
-  }
   static hal::stm32f1::usart usart1(hal::stm32f1::peripheral::usart1,
                                     p_receive_buffer.get());
-  console_port = &usart1;
+  check_buffer(usart1, p_receive_buffer);
+  return usart1;
 }
 
-hal::static_ref<hal::serial> console()
+hal::static_ref<hal::serial> connect_stdio(
+  hal::static_span<hal::byte> p_receive_buffer)
 {
-  if (console_port == nullptr) {
-    throw hal::operation_not_permitted(nullptr);
-  }
-  // setup_console() only stores the address of a static object
-  return hal::static_ref<hal::serial>::unsafe_assume_static(*console_port);
+  auto const port = console(p_receive_buffer);
+  hal::cortex_m::connect_stdio(port);
+  return port;
 }
 
-void connect_stdio(hal::static_span<hal::byte> p_receive_buffer)
-{
-  setup_console(p_receive_buffer);
-  hal::cortex_m::connect_stdio(console());
-}
-
-hal::static_ref<hal::serial> uart1(std::span<hal::byte> p_receive_buffer)
+hal::static_ref<hal::serial> uart1(hal::static_span<hal::byte> p_receive_buffer)
 {
   static hal::stm32f1::usart usart2(hal::stm32f1::peripheral::usart2,
-                                    p_receive_buffer);
+                                    p_receive_buffer.get());
+  check_buffer(usart2, p_receive_buffer);
   return usart2;
 }
 
-hal::static_ref<hal::serial> uart2(std::span<hal::byte> p_receive_buffer)
+hal::static_ref<hal::serial> uart2(hal::static_span<hal::byte> p_receive_buffer)
 {
   static hal::stm32f1::usart usart3(hal::stm32f1::peripheral::usart3,
-                                    p_receive_buffer);
+                                    p_receive_buffer.get());
+  check_buffer(usart3, p_receive_buffer);
   return usart3;
 }
 
@@ -339,9 +343,11 @@ hal::static_ref<hal::can_bus_manager> can_bus_manager()
 }
 
 hal::static_ref<hal::can_transceiver> can_transceiver(
-  std::span<hal::can_message> p_receive_buffer)
+  hal::static_span<hal::can_message> p_receive_buffer)
 {
-  static hal::stm32f1::can::transceiver transceiver(can(), p_receive_buffer);
+  static hal::stm32f1::can::transceiver transceiver(can(),
+                                                    p_receive_buffer.get());
+  check_buffer(transceiver, p_receive_buffer);
   return transceiver;
 }
 
