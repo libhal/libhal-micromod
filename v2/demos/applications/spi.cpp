@@ -26,7 +26,7 @@ void application()
   using namespace mp_units::si::unit_symbols;
 
   static std::array<hal::byte, 32> receive_buffer{};
-  hal::micromod::connect_stdio(hal::static_ref(receive_buffer));
+  hal::micromod::connect_stdio(receive_buffer);
 
   static hal::no_op_lock single_context;
   static hal::spi_bus_manager bus(hal::micromod::spi(), single_context);

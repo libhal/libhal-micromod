@@ -69,7 +69,7 @@ class libhal_micromod_conan(ConanFile):
     def requirements(self):
         # TODO(#44): drop include_prerelease once libhal 5.0.0, libhal-util
         # 6.0.0 and libhal-arm-mcu 2.0.0 are released.
-        self.requires("libhal/[>=5.0.0-alpha.38 <6, include_prerelease]",
+        self.requires("libhal/[>=5.0.0-alpha.42 <6, include_prerelease]",
                       transitive_headers=True)
         self.requires("libhal-util/[>=6.0.0-alpha.26 <7, include_prerelease]")
         self.requires(

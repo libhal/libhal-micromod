@@ -25,7 +25,7 @@ void application()
   using namespace std::chrono_literals;
 
   static std::array<hal::byte, 32> receive_buffer{};
-  hal::micromod::connect_stdio(hal::static_ref(receive_buffer));
+  hal::micromod::connect_stdio(receive_buffer);
 
   auto i2c = hal::micromod::i2c();
 

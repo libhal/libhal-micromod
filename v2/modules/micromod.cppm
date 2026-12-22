@@ -64,14 +64,6 @@ namespace hal::micromod {
  */
 export void initialize_platform();
 
-/// @cond INTERNAL
-// What `connect_stdio()` and `setup_console()` call, so each board's source
-// file implements them once for every buffer size. The buffer is static and
-// isn't empty.
-void connect_stdio_with(std::span<hal::byte> p_receive_buffer);
-void setup_console_with(std::span<hal::byte> p_receive_buffer);
-/// @endcond
-
 /**
  * @brief Set up the console and connect `stdin`, `stdout` and `stderr` to it
  *
@@ -83,27 +75,20 @@ void setup_console_with(std::span<hal::byte> p_receive_buffer);
  * ```cpp
  * hal::micromod::initialize_platform();
  * static std::array<hal::byte, 128> receive_buffer{};
- * hal::micromod::connect_stdio(hal::static_ref(receive_buffer));
+ * hal::micromod::connect_stdio(receive_buffer);
  * std::printf("Hello, World!\n");
  * ```
  *
  * This calls `setup_console()`, so call one or the other, not both.
  *
- * @tparam Size - the number of bytes in the buffer
  * @param p_receive_buffer - where received bytes go until `stdin` reads them.
- * `hal::static_ref` only accepts a static buffer, since the console uses it for
- * the rest of the program. When more bytes than it holds are waiting, the
- * oldest are lost. A program that never reads can pass a 1 byte buffer.
+ * It has to be a static array, since the console uses it for the rest of the
+ * program. When more bytes than it holds are waiting, the oldest are lost. A
+ * program that never reads can pass a 1 byte buffer.
  * @throws hal::device_or_resource_busy - if the console is already set up, or
  * its pins or peripheral are in use
  */
-export template<hal::usize Size>
-  requires(Size > 0)
-void connect_stdio(
-  hal::static_ref<std::array<hal::byte, Size>> p_receive_buffer)
-{
-  connect_stdio_with(*p_receive_buffer);
-}
+export void connect_stdio(hal::static_span<hal::byte> p_receive_buffer);
 
 /// Restart the program by resetting the processor
 export [[noreturn]] void reset();
@@ -134,24 +119,17 @@ export [[nodiscard]] hal::static_ref<hal::output_pin> led();
  *
  * ```cpp
  * static std::array<hal::byte, 128> receive_buffer{};
- * hal::micromod::setup_console(hal::static_ref(receive_buffer));
+ * hal::micromod::setup_console(receive_buffer);
  * auto console = hal::micromod::console();
  * ```
  *
- * @tparam Size - the number of bytes in the buffer
- * @param p_receive_buffer - where received bytes go. `hal::static_ref` only
- * accepts a static buffer, since the console uses it for the rest of the
- * program. A program that never reads can pass a 1 byte buffer.
+ * @param p_receive_buffer - where received bytes go. It has to be a static
+ * array, since the console uses it for the rest of the program. A program that
+ * never reads can pass a 1 byte buffer.
  * @throws hal::device_or_resource_busy - if the console is already set up, or
  * its pins or peripheral are in use
  */
-export template<hal::usize Size>
-  requires(Size > 0)
-void setup_console(
-  hal::static_ref<std::array<hal::byte, Size>> p_receive_buffer)
-{
-  setup_console_with(*p_receive_buffer);
-}
+export void setup_console(hal::static_span<hal::byte> p_receive_buffer);
 
 /**
  * @brief The serial port that reaches a computer over the USB connector
