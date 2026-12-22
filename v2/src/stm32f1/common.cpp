@@ -130,6 +130,11 @@ hal::static_ref<hal::i2c> i2c(hal::i2c_settings const& p_settings)
 {
   static hal::stm32f1::polled_i2c i2c1(
     hal::stm32f1::peripheral::i2c1, uptime_clock(), p_settings);
+  // After the driver, so settings that made its constructor throw aren't kept
+  static hal::i2c_settings const settings = p_settings;
+  if (p_settings != settings) {
+    throw hal::device_or_resource_busy(&i2c1);
+  }
   return i2c1;
 }
 
