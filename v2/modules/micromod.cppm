@@ -32,7 +32,8 @@ import hal;
  * Some functions take a static receive buffer, which the driver uses for the
  * rest of the program. Call them once and keep what they return. Calling one
  * again with the same buffer returns the same driver, and with a different
- * buffer throws `hal::device_or_resource_busy`.
+ * buffer throws `hal::device_or_resource_busy`. `i2c()` does the same with its
+ * settings.
  *
  * Most functions fail the same way: the first call throws
  * `hal::device_or_resource_busy` if a pin or peripheral it needs is already in
@@ -209,9 +210,15 @@ export [[nodiscard]] hal::static_ref<hal::pwm16> pwm1();
 /**
  * @brief The connector's main I2C bus, which Qwiic connectors use
  *
- * @param p_settings - the bus's clock rate and time limit. Only the first
- * call's settings are used.
+ * Every device on the bus shares its settings, so they can't change after the
+ * first call. Calling without settings asks for the default ones.
+ *
+ * @param p_settings - the bus's clock rate and time limit
  * @return hal::static_ref<hal::i2c> - the bus
+ * @throws hal::device_or_resource_busy - if the bus already uses different
+ * settings, or its pins or peripheral are in use
+ * @throws hal::operation_not_supported - if the first call's settings can't be
+ * achieved
  */
 export [[nodiscard]] hal::static_ref<hal::i2c> i2c(
   hal::i2c_settings const& p_settings = {});
