@@ -102,7 +102,7 @@ export [[nodiscard]] hal::static_ref<hal::output_pin> led();
 /**
  * @brief The serial port that reaches a computer over the USB connector
  *
- * `initialize_platform()` connects stdio to it, so most programs print with
+ * `connect_stdio()` connects stdio to it, so most programs print with
  * `std::printf()` and don't need this. Use it for what stdio can't do, such as
  * changing the baud rate with `configure()`, or passing the port to a driver
  * that takes a `hal::serial`.
