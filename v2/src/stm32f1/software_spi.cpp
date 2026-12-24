@@ -20,7 +20,7 @@ import hal;
 import hal.util;
 import hal.arm_mcu.stm32f1;
 
-namespace hal::micromod {
+namespace hal::micromod::inline v2 {
 hal::static_ref<hal::raw_spi_bus> spi()
 {
   // These boards connect SPI1's data pins the wrong way round: the connector's
@@ -32,4 +32,4 @@ hal::static_ref<hal::raw_spi_bus> spi()
   static hal::bit_bang_spi bus(sck, copi, cipo, uptime_clock());
   return bus;
 }
-}  // namespace hal::micromod
+}  // namespace hal::micromod::inline v2
