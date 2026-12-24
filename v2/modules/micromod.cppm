@@ -55,7 +55,7 @@ import hal;
  * }
  * ```
  */
-namespace hal::micromod {
+namespace hal::micromod::inline v2 {
 // =============================================================================
 // Core
 // =============================================================================
@@ -426,4 +426,4 @@ can_extended_identifier_filter();
 export template<hal::usize Index>
 [[nodiscard]] hal::static_ref<hal::can_mask_ext_filter>
 can_extended_mask_filter();
-}  // namespace hal::micromod
+}  // namespace hal::micromod::inline v2

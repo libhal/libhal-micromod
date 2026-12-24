@@ -20,7 +20,7 @@ import hal;
 import hal.arm_mcu.cortex_m;
 import hal.arm_mcu.stm32f1;
 
-namespace hal::micromod {
+namespace hal::micromod::inline v2 {
 void initialize_platform()
 {
   hal::cortex_m::initialize_interrupts<hal::stm32f1::irq::max>();
@@ -56,4 +56,4 @@ void initialize_platform()
     hal::stm32f1::frequency(hal::stm32f1::peripheral::cpu));
   static hal::cortex_m::wfi_waiter waiter(timer);
 }
-}  // namespace hal::micromod
+}  // namespace hal::micromod::inline v2

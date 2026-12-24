@@ -25,7 +25,7 @@ import hal;
 import hal.arm_mcu.cortex_m;
 import hal.arm_mcu.stm32f1;
 
-namespace hal::micromod {
+namespace hal::micromod::inline v2 {
 void reset()
 {
   hal::cortex_m::reset();
@@ -435,4 +435,4 @@ template hal::static_ref<hal::can_mask_ext_filter>
 can_extended_mask_filter<1>();
 template hal::static_ref<hal::can_mask_ext_filter>
 can_extended_mask_filter<2>();
-}  // namespace hal::micromod
+}  // namespace hal::micromod::inline v2

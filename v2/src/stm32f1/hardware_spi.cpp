@@ -19,10 +19,10 @@ import std;
 import hal;
 import hal.arm_mcu.stm32f1;
 
-namespace hal::micromod {
+namespace hal::micromod::inline v2 {
 hal::static_ref<hal::raw_spi_bus> spi()
 {
   static hal::stm32f1::spi spi1(hal::stm32f1::peripheral::spi1);
   return spi1;
 }
-}  // namespace hal::micromod
+}  // namespace hal::micromod::inline v2
