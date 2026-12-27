@@ -32,8 +32,8 @@ void application()
 
   while (true) {
     // Each reading goes from 0 (0 V) to 65,535 (3.3 V)
-    hal::u32 const reading0 = a0->read();
-    hal::u32 const reading1 = a1->read();
+    hal::u32 const reading0 = a0->read().value();
+    hal::u32 const reading1 = a1->read().value();
     std::printf("A0 = %5" PRIu32 ", A1 = %5" PRIu32 "\n", reading0, reading1);
     hal::sleep_for(250ms);
   }
