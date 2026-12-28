@@ -16,8 +16,10 @@
 
 from conan import ConanFile
 from conan.tools.cmake import CMake, cmake_layout, CMakeToolchain, CMakeDeps
+from conan.tools.files import copy
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
+from pathlib import Path
 
 
 required_conan_version = ">=2.2.0"
@@ -36,7 +38,7 @@ class libhal_micromod_conan(ConanFile):
                    "libhal 5")
     topics = ("micromod", "libhal", "driver")
     settings = "compiler", "build_type", "os", "arch"
-    exports_sources = "modules/*", "src/*", "CMakeLists.txt", "LICENSE"
+    exports_sources = "modules/*", "src/*", "CMakeLists.txt"
     package_type = "static-library"
     shared = False
 
@@ -45,6 +47,12 @@ class libhal_micromod_conan(ConanFile):
     options_description = {
         "micromod_board": "The processor board, such as mod-stm32f1-v5",
     }
+
+    def export_sources(self):
+        # These files are in the root of the repository.
+        root = Path(self.recipe_folder).parent
+        copy(self, "LICENSE", src=root, dst=self.export_sources_folder)
+        copy(self, "NOTICE", src=root, dst=self.export_sources_folder)
 
     def set_version(self):
         # Use latest if not specified via command line
@@ -103,6 +111,12 @@ class libhal_micromod_conan(ConanFile):
 
     def package(self):
         CMake(self).install()
+        copy(self, "LICENSE",
+             dst=Path(self.package_folder) / "licenses",
+             src=self.source_folder)
+        copy(self, "NOTICE",
+             dst=Path(self.package_folder) / "licenses",
+             src=self.source_folder)
 
     def package_info(self):
         # libhal_install_library() in CMakeLists.txt exports the CMake config,
