@@ -100,7 +100,7 @@ Require it in your `conanfile.py`:
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+See [`CONTRIBUTING.md`](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md).
 
 ## License
 
