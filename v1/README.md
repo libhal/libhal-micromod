@@ -227,7 +227,7 @@ the duration of the program after the first call to the API.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for details.
+See [`CONTRIBUTING.md`](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md) for details.
 
 ## License
 
