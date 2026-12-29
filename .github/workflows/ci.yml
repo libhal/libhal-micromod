@@ -40,16 +40,21 @@ jobs:
     outputs:
       v1: ${{ steps.filter.outputs.v1 }}
       v2: ${{ steps.filter.outputs.v2 }}
+      v2_lint: ${{ steps.filter.outputs.v2_lint }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
         id: filter
         with:
           filters: |
+            # Changes to the documentation don't build the boards.
             v1:
-              - "v1/**"
+              - "v1/**/!(*.md)"
               - ".github/workflows/ci.yml"
             v2:
+              - "v2/**/!(*.md)"
+              - ".github/workflows/ci.yml"
+            v2_lint:
               - "v2/**"
               - ".github/workflows/ci.yml"
               - ".pre-commit-config.yaml"
@@ -86,7 +91,7 @@ jobs:
     needs: changes
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      needs.changes.outputs.v2 == 'true'
+      needs.changes.outputs.v2_lint == 'true'
     name: 🧹 v2 lint
     runs-on: ubuntu-latest
     steps:
