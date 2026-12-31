@@ -51,9 +51,12 @@ void initialize_platform()
 
   // hal::sleep_for() sleeps the processor until SysTick wakes it. Constructed
   // after the clocks are set up, since SysTick counts processor cycles. The
-  // waiter installs itself.
+  // waiter installs itself. It has a clock of its own, because an application
+  // may read uptime_clock() in an interrupt.
   static hal::cortex_m::systick_timer timer(
     hal::stm32f1::frequency(hal::stm32f1::peripheral::cpu));
-  static hal::cortex_m::wfi_waiter waiter(timer);
+  static hal::cortex_m::dwt_counter wait_clock(
+    hal::stm32f1::frequency(hal::stm32f1::peripheral::cpu));
+  static hal::cortex_m::wfi_waiter waiter(timer, wait_clock);
 }
 }  // namespace hal::micromod::inline v2
